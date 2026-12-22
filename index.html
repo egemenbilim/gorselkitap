@@ -135,7 +135,7 @@
     #feedbackBanner, #duelFeedbackBanner {
       flex-shrink: 0 !important;
     }
-    #standardArena.hidden, #duelArena.hidden, #swipePanel.hidden, #quiz5Arena.hidden, #duelImgLightbox.hidden {
+    #standardArena.hidden, #duelArena.hidden, #swipePanel.hidden, #quiz5Arena.hidden, #duelImgLightbox.hidden, #wrongReportModal.hidden {
       display: none !important;
     }
     @media (max-width: 767px) {
@@ -233,6 +233,105 @@
       background: transparent !important;
     }
   
+  
+    /* === SADE YANLIŞ ANALİZ RAPORU (1-2 SAYFA A4 PDF) === */
+    #wrongReportSheet {
+      background: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .wr-grid {
+      column-count: 2;
+      column-gap: 14px;
+    }
+    .wr-grid[data-cols="3"] {
+      column-count: 3;
+      column-gap: 10px;
+    }
+    .wr-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border-bottom: 1px solid #E5E7EB;
+      padding: 4px 0 5px 0;
+      margin-bottom: 4px;
+    }
+    .wr-author {
+      font-weight: 800;
+      color: #111827;
+      line-height: 1.2;
+      margin: 0 0 2px 0;
+    }
+    .wr-period {
+      font-weight: 500;
+      color: #6B7280;
+      font-size: 0.78em;
+      margin-left: 4px;
+    }
+    .wr-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .wr-list li {
+      line-height: 1.28;
+      color: #1F2937;
+      padding-left: 10px;
+      text-indent: -8px;
+    }
+    .wr-sheet-normal .wr-author { font-size: 11px; }
+    .wr-sheet-normal .wr-list li { font-size: 10px; }
+    .wr-sheet-compact .wr-author { font-size: 9.5px; }
+    .wr-sheet-compact .wr-list li { font-size: 8.6px; line-height: 1.22; }
+    .wr-sheet-ultra .wr-author { font-size: 8.6px; }
+    .wr-sheet-ultra .wr-list li { font-size: 7.7px; line-height: 1.18; }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 9mm 11mm;
+      }
+      html, body {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+      }
+      body > *:not(#wrongReportModal) {
+        display: none !important;
+      }
+      #wrongReportModal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      #wrongReportModalHeader, #wrongReportModalFooter {
+        display: none !important;
+      }
+      #wrongReportModalCard {
+        max-width: none !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      #wrongReportSheet {
+        padding: 0 !important;
+      }
+      .wr-grid {
+        column-count: 3 !important;
+        column-gap: 12px !important;
+      }
+      .wr-block {
+        border-bottom: 0.6pt solid #D1D5DB !important;
+        padding: 3px 0 4px 0 !important;
+        margin-bottom: 3px !important;
+      }
+    }
+
   </style>
 </head>
 <body class="chrome-collapsed h-[100dvh] flex flex-col overflow-hidden">
@@ -288,6 +387,11 @@
             <button type="button" data-mode="mixed" class="mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#1B2A3D] text-white cursor-pointer transition">Karışık</button>
             <button type="button" data-mode="author" class="mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-[#1B2A3D] border border-[#D4C4A0] hover:bg-[#EFE6D2] cursor-pointer transition">Tek Yazar</button>
             <button type="button" data-mode="weak" id="weakModeBtn" class="mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 cursor-pointer transition">Zayıf (0)</button>
+          </div>
+          <div id="quiz5SubBar" class="hidden flex items-center gap-1 flex-wrap">
+            <button type="button" data-q5mode="all" class="q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#1B2A3D] text-white cursor-pointer transition">Tümü</button>
+            <button type="button" data-q5mode="wrong" id="quiz5WrongBtn" class="q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 cursor-pointer transition">Yanlışları Çalış (0)</button>
+            <button type="button" id="quiz5ReportBtn" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 cursor-pointer transition">Yanlış Analiz Raporu</button>
           </div>
           <div id="duelSubBar" class="hidden flex items-center gap-1">
             <select id="duelPairSelect" aria-label="Düello eşleşmesi seç" class="bg-white border border-[#D4C4A0] rounded-lg px-2 py-0.5 text-[11px] font-bold text-[#1B2A3D] cursor-pointer"></select>
@@ -549,6 +653,9 @@
         <button id="summaryWeakBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer transition">
           Zayıf Halkaları Tekrarla
         </button>
+        <button id="summaryReportBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold cursor-pointer transition">
+          Yanlış Analiz Raporu (PDF)
+        </button>
         <button id="summaryRestartBtn" type="button" class="px-5 py-2 rounded-xl bg-[#1B2A3D] hover:bg-[#2A3F5C] text-white text-xs font-extrabold cursor-pointer transition">
           Yeni Tur Başlat →
         </button>
@@ -583,6 +690,7 @@
     const state = {
       gameMode: "swipe",
       swipeSubMode: "mixed",
+      quiz5SubMode: "all",
       category: "all",
       selectedAuthorId: AUTHORS[0].id,
       selectedDuelId: DUEL_PAIRS[0].id,
@@ -607,6 +715,7 @@
     const STORAGE_KEY = "yte_gorsel_hafiza_v1";
     const VALID_MODES = new Set(["swipe", "intruder", "zoom", "duel", "recall", "reverse", "quiz5"]);
     const VALID_SWIPE_SUB = new Set(["mixed", "author", "weak"]);
+    const VALID_Q5_SUB = new Set(["all", "wrong"]);
     const PERIOD_LABELS = {
       tanzimat: "Tanzimat Edebiyatı",
       servet: "Servet-i Fünûn",
@@ -627,6 +736,7 @@
         const payload = {
           gameMode: state.gameMode,
           swipeSubMode: state.swipeSubMode,
+          quiz5SubMode: state.quiz5SubMode,
           category: state.category,
           selectedAuthorId: state.selectedAuthorId,
           correctCount: state.correctCount,
@@ -645,6 +755,7 @@
         const p = JSON.parse(raw);
         if (p.gameMode && VALID_MODES.has(p.gameMode)) state.gameMode = p.gameMode;
         if (p.swipeSubMode && VALID_SWIPE_SUB.has(p.swipeSubMode)) state.swipeSubMode = p.swipeSubMode;
+        if (p.quiz5SubMode && VALID_Q5_SUB.has(p.quiz5SubMode)) state.quiz5SubMode = p.quiz5SubMode;
         if (typeof p.category === "string") state.category = p.category;
         if (p.selectedAuthorId && AUTHORS.some(a => a.id === p.selectedAuthorId)) state.selectedAuthorId = p.selectedAuthorId;
         if (typeof p.correctCount === "number" && p.correctCount >= 0) state.correctCount = p.correctCount;
@@ -855,6 +966,8 @@
       if (tBtn) tBtn.textContent = "Hikâye İpucu";
 
       // Close duel image lightbox if open
+      const wrM = document.getElementById("wrongReportModal");
+      if (wrM && !wrM.classList.contains("hidden")) wrM.classList.add("hidden");
       const lb = document.getElementById("duelImgLightbox");
       if (lb && !lb.classList.contains("hidden")) {
         lb.classList.add("hidden");
@@ -1000,9 +1113,17 @@
         pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
         items = shuffle(allPairs).slice(0, Math.min(10, allPairs.length));
       } else if (state.gameMode === "quiz5") {
-        const allPairs = [];
-        pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
-        shuffle(allPairs).slice(0, Math.min(16, allPairs.length)).forEach(pair => {
+        let sourcePairs = [];
+        if (state.quiz5SubMode === "wrong" && state.weakMap.size > 0) {
+          state.weakMap.forEach(val => sourcePairs.push({ author: val.trueAuthor, work: val.work }));
+          sourcePairs = shuffle(sourcePairs);
+        } else {
+          if (state.quiz5SubMode === "wrong" && state.weakMap.size === 0) state.quiz5SubMode = "all";
+          const allPairs = [];
+          pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
+          sourcePairs = shuffle(allPairs).slice(0, Math.min(16, allPairs.length));
+        }
+        sourcePairs.forEach(pair => {
           const samePeriod = AUTHORS.filter(a => a.id !== pair.author.id && a.cat === pair.author.cat && !a.works.some(w => w.label === pair.work.label));
           let distractors = shuffle(samePeriod).slice(0, 4);
           if (distractors.length < 4) {
@@ -1063,6 +1184,8 @@
       });
 
       document.getElementById("swipeSubBar").classList.toggle("hidden", state.gameMode !== "swipe");
+      const q5Bar = document.getElementById("quiz5SubBar");
+      if (q5Bar) q5Bar.classList.toggle("hidden", state.gameMode !== "quiz5");
       const dsb = document.getElementById("duelSubBar");
       if (dsb) dsb.classList.add("hidden");
       document.getElementById("categorySelect").classList.remove("hidden");
@@ -1071,6 +1194,23 @@
       const weakBtn = document.getElementById("weakModeBtn");
       weakBtn.textContent = `Zayıf (${weakCount})`;
       weakBtn.disabled = weakCount === 0 && state.swipeSubMode !== "weak";
+      const q5WrongBtn = document.getElementById("quiz5WrongBtn");
+      if (q5WrongBtn) {
+        q5WrongBtn.textContent = `Yanlışları Çalış (${weakCount})`;
+        q5WrongBtn.disabled = weakCount === 0 && state.quiz5SubMode !== "wrong";
+      }
+      document.querySelectorAll(".q5mode-btn").forEach(btn => {
+        const active = btn.dataset.q5mode === state.quiz5SubMode;
+        if (btn.dataset.q5mode === "wrong") {
+          btn.className = active
+            ? "q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-600 text-white cursor-pointer transition"
+            : "q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 cursor-pointer transition disabled:opacity-45";
+        } else {
+          btn.className = active
+            ? "q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#1B2A3D] text-white cursor-pointer transition"
+            : "q5mode-btn px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white text-[#1B2A3D] border border-[#D4C4A0] hover:bg-[#EFE6D2] cursor-pointer transition";
+        }
+      });
 
       document.querySelectorAll(".mode-btn").forEach(btn => {
         const active = btn.dataset.mode === state.swipeSubMode;
@@ -1176,14 +1316,14 @@
         setStatus("statusStrip", "ok", item.isMatch
           ? `DOĞRU`
           : `DOĞRU · “${item.work.label}” <b class="font-black text-sm">&nbsp;${item.trueAuthor.name}</b>’e aittir`);
-        scheduleAdvance(item.isMatch && state.swipeSubMode !== "author" ? 1500 : 1200);
+        scheduleAdvance(item.isMatch && state.swipeSubMode !== "author" ? 2000 : 1700);
       } else {
         if (sfb) {
           sfb.className = "absolute inset-0 z-10 rounded-2xl flex flex-col items-center justify-center text-center px-4 py-3 pointer-events-none bg-rose-50 border-2 border-rose-400 shadow-inner";
           sfb.innerHTML = `<div class="text-sm sm:text-base font-extrabold text-rose-900 leading-tight">“${item.work.label}”</div><div class="text-xl sm:text-3xl font-black text-rose-700 leading-tight my-0.5">${item.trueAuthor.name}</div><div class="text-xs sm:text-sm font-bold text-rose-800">isimli yazara aittir</div>`;
         }
         setStatus("statusStrip", "err", `“${item.work.label}” <b class="font-black text-sm">&nbsp;${item.trueAuthor.name}</b>’e aittir`);
-        scheduleAdvance(1950);
+        scheduleAdvance(2450);
       }
     }
 
@@ -1394,6 +1534,8 @@
             ? "Hiç zayıf halka bırakmadan tertemiz bitirdin!"
             : "Yanlış yaptığın eserler Zayıf Halkalar destesinde toplandı; tek dokunuşla pekiştirebilirsin.";
         document.getElementById("summaryWeakBtn").classList.toggle("hidden", state.weakMap.size === 0);
+        const srb = document.getElementById("summaryReportBtn");
+        if (srb) srb.classList.toggle("hidden", state.weakMap.size === 0);
         return;
       }
 
@@ -1664,8 +1806,13 @@
     document.getElementById("restartBtn").addEventListener("click", buildDeck);
     document.getElementById("summaryRestartBtn").addEventListener("click", buildDeck);
     document.getElementById("summaryWeakBtn").addEventListener("click", () => {
-      state.gameMode = "swipe";
-      state.swipeSubMode = "weak";
+      if (state.gameMode === "quiz5") {
+        state.quiz5SubMode = "wrong";
+      } else {
+        state.gameMode = "swipe";
+        state.swipeSubMode = "weak";
+      }
+      saveProgress();
       buildDeck();
     });
 
@@ -1700,6 +1847,134 @@
     });
 
     buildDeck();
+  
+    // --- YANLIŞ ANALİZ RAPORU (SADE 1-2 SAYFA A4 PDF) ---
+    let clearArmed = false;
+    let clearArmTimer = null;
+
+    function buildWrongReportHTML() {
+      const grouped = new Map();
+      state.weakMap.forEach(({ trueAuthor, work }) => {
+        if (!grouped.has(trueAuthor.id)) {
+          grouped.set(trueAuthor.id, { author: trueAuthor, works: [] });
+        }
+        const entry = grouped.get(trueAuthor.id);
+        if (!entry.works.includes(work.label)) entry.works.push(work.label);
+      });
+
+      const list = Array.from(grouped.values()).sort((a, b) => {
+        if (b.works.length !== a.works.length) return b.works.length - a.works.length;
+        return a.author.name.localeCompare(b.author.name, "tr");
+      });
+
+      const totalWorks = state.weakMap.size;
+      const totalAuthors = list.length;
+      const today = new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+      const sub = document.getElementById("wrongReportSubtitle");
+      if (sub) sub.textContent = `${totalAuthors} yazar · ${totalWorks} yanlış eser · ${today}`;
+
+      const sheet = document.getElementById("wrongReportSheet");
+      if (!sheet) return;
+
+      if (totalWorks === 0) {
+        sheet.className = "flex-1 min-h-0 overflow-y-auto p-6 text-center text-sm text-[#6B5B3E] font-bold";
+        sheet.innerHTML = "Henüz kaydedilmiş yanlış eser yok. Yanlış yaptığın eserler burada yazar başlığı altında otomatik toplanacak.";
+        return;
+      }
+
+      // Density scaling so report stays cleanly on 1 page (max 2 pages)
+      let densityClass = "wr-sheet-normal";
+      let cols = totalAuthors >= 8 ? "3" : "2";
+      if (totalWorks > 75 || totalAuthors > 36) {
+        densityClass = "wr-sheet-ultra";
+        cols = "3";
+      } else if (totalWorks > 38 || totalAuthors > 18) {
+        densityClass = "wr-sheet-compact";
+        cols = "3";
+      }
+      sheet.className = `flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 ${densityClass}`;
+
+      const blocks = list.map(({ author, works }) => {
+        const sortedWorks = works.slice().sort((a, b) => a.localeCompare(b, "tr"));
+        const pLabel = PERIOD_LABELS[author.cat] || author.cat || "";
+        const itemsHtml = sortedWorks.map(w => `<li>• ${w}</li>`).join("");
+        return `<div class="wr-block"><div class="wr-author">${author.name}<span class="wr-period">${pLabel}</span></div><ul class="wr-list">${itemsHtml}</ul></div>`;
+      }).join("");
+
+      sheet.innerHTML = `
+        <div style="border-bottom: 1.5px solid #1B2A3D; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+          <div style="font-size: 14px; font-weight: 900; color: #1B2A3D; letter-spacing: -0.01em;">Yeni Türk Edebiyatı — Yanlış Analiz Raporu</div>
+          <div style="font-size: 10px; font-weight: 700; color: #6B7280; white-space: nowrap;">${totalAuthors} yazar · ${totalWorks} eser · ${today}</div>
+        </div>
+        <div class="wr-grid" data-cols="${cols}">${blocks}</div>
+      `;
+    }
+
+    function openWrongReport() {
+      clearArmed = false;
+      const cBtn = document.getElementById("wrongReportClearBtn");
+      if (cBtn) cBtn.textContent = "Yanlış Listesini Sıfırla";
+      buildWrongReportHTML();
+      const modal = document.getElementById("wrongReportModal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeWrongReport() {
+      const modal = document.getElementById("wrongReportModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    document.querySelectorAll(".q5mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.q5mode === "wrong" && state.weakMap.size === 0) return;
+        state.quiz5SubMode = btn.dataset.q5mode;
+        saveProgress();
+        buildDeck();
+      });
+    });
+
+    const q5RepBtn = document.getElementById("quiz5ReportBtn");
+    if (q5RepBtn) q5RepBtn.addEventListener("click", openWrongReport);
+    const sumRepBtn = document.getElementById("summaryReportBtn");
+    if (sumRepBtn) sumRepBtn.addEventListener("click", openWrongReport);
+    document.addEventListener("DOMContentLoaded", () => {
+      const wrCloseBtn = document.getElementById("wrongReportCloseBtn");
+      if (wrCloseBtn) wrCloseBtn.addEventListener("click", closeWrongReport);
+      const wrPrintBtn = document.getElementById("wrongReportPrintBtn");
+      if (wrPrintBtn) wrPrintBtn.addEventListener("click", () => {
+        if (state.weakMap.size === 0) return;
+        window.print();
+      });
+      const wrModal = document.getElementById("wrongReportModal");
+      if (wrModal) wrModal.addEventListener("click", e => {
+        if (e.target === wrModal) closeWrongReport();
+      });
+      const wrClearBtn = document.getElementById("wrongReportClearBtn");
+      if (wrClearBtn) wrClearBtn.addEventListener("click", () => {
+        if (state.weakMap.size === 0) return;
+        if (!clearArmed) {
+          clearArmed = true;
+          wrClearBtn.textContent = "Emin misin? Tekrar Bas";
+          clearTimeout(clearArmTimer);
+          clearArmTimer = setTimeout(() => {
+            clearArmed = false;
+            wrClearBtn.textContent = "Yanlış Listesini Sıfırla";
+          }, 3500);
+          return;
+        }
+        clearArmed = false;
+        state.weakMap.clear();
+        if (state.quiz5SubMode === "wrong") state.quiz5SubMode = "all";
+        if (state.swipeSubMode === "weak") state.swipeSubMode = "mixed";
+        saveProgress();
+        updateNavControls();
+        buildWrongReportHTML();
+        wrClearBtn.textContent = "Yanlış Listesini Sıfırla";
+        if (state.gameMode === "quiz5" || state.gameMode === "swipe") buildDeck();
+      });
+    });
+
   </script>
 
 <!-- DUEL FULL-IMAGE LIGHTBOX -->
@@ -1713,6 +1988,28 @@
   </div>
   <p class="text-[11px] text-white/65 font-semibold text-center">Kapatmak için görsele veya boş alana dokun</p>
 </div>
+
+<!-- YANLIŞ ANALİZ RAPORU (PDF) MODAL -->
+<div id="wrongReportModal" class="hidden fixed inset-0 z-[998] bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4" role="dialog" aria-modal="true">
+  <div id="wrongReportModalCard" class="bg-white rounded-2xl border border-[#D8C7A0] shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden">
+    <div id="wrongReportModalHeader" class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#1B2A3D] text-white flex-shrink-0">
+      <div class="min-w-0">
+        <h3 class="text-sm font-black truncate">Yanlış Analiz Raporu (PDF)</h3>
+        <p id="wrongReportSubtitle" class="text-[11px] text-[#E5C17B] font-semibold truncate"></p>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button id="wrongReportPrintBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#C5A059] hover:bg-[#D4B16E] text-[#1B2A3D] font-black text-xs cursor-pointer transition">PDF Kaydet / Yazdır</button>
+        <button id="wrongReportCloseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition">✕</button>
+      </div>
+    </div>
+    <div id="wrongReportSheet" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 wr-sheet-normal"></div>
+    <div id="wrongReportModalFooter" class="flex items-center justify-between gap-2 px-4 py-2 bg-[#FAF6EC] border-t border-[#EAE1CD] flex-shrink-0 text-[11px] text-[#6B5B3E]">
+      <span>Yazdırma penceresinde <strong>“PDF olarak kaydet”</strong> seçeneğini kullanabilirsin.</span>
+      <button id="wrongReportClearBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-800 hover:bg-rose-50 font-bold text-[11px] cursor-pointer transition">Yanlış Listesini Sıfırla</button>
+    </div>
+  </div>
+</div>
+
 <script>
   (function() {
     const modeNames = {
@@ -1824,6 +2121,8 @@
     document.addEventListener("wheel", e => {
       const lb = document.getElementById("duelImgLightbox");
       if (lb && !lb.classList.contains("hidden")) return;
+      const wr = document.getElementById("wrongReportModal");
+      if (wr && !wr.classList.contains("hidden")) return;
       if (!document.body.classList.contains("chrome-collapsed")) {
         if (e.deltaY >= 40) collapseChrome();
         return;
@@ -1883,6 +2182,10 @@
     if (closeBtn) closeBtn.addEventListener("click", (e) => { e.stopPropagation(); closeDuelLightbox(); });
     if (modal) modal.addEventListener("click", () => closeDuelLightbox());
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const wr = document.getElementById("wrongReportModal");
+        if (wr && !wr.classList.contains("hidden")) { wr.classList.add("hidden"); return; }
+      }
       if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
         closeDuelLightbox();
       }
