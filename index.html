@@ -2,7 +2,14 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B2A3D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YTE Hafıza" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231B2A3D'/%3E%3Crect x='12' y='12' width='156' height='156' rx='28' fill='none' stroke='%23C5A059' stroke-width='5'/%3E%3Ctext x='90' y='108' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='72' fill='%23C5A059'%3EEB%3C/text%3E%3Ctext x='90' y='142' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='18' letter-spacing='3' fill='%23FDFBF5'%3EYTE OYUN%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B2A3D'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23C5A059' stroke-width='2.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='26' fill='%23C5A059'%3EEB%3C/text%3E%3C/svg%3E" />
   <title>Görsel Hafıza Oyun Stüdyosu · 6 Modlu Yazar–Eser Ezber</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -363,6 +370,12 @@
           class="bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg px-2 py-0.5 transition cursor-pointer">
           Ses: Açık
         </button>
+        <button id="installAppBtn" type="button" title="Telefonunun ana ekranına uygulama gibi ekle"
+          class="bg-[#C5A059]/20 hover:bg-[#C5A059]/35 text-[#F5E7C1] border border-[#C5A059]/75 rounded-lg px-2 py-0.5 text-[11px] font-extrabold inline-flex items-center gap-1 transition cursor-pointer shadow-sm">
+          <svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>
+          <span class="hidden sm:inline">Ana Ekrana Ekle</span>
+          <span class="sm:hidden">Ekle</span>
+        </button>
         <button id="hideChromeBtn" type="button" title="Menüyü Gizle (Tam Ekran)" class="bg-[#C5A059] text-[#1B2A3D] hover:bg-[#d8b46e] rounded-lg px-2 py-0.5 text-[11px] font-extrabold transition cursor-pointer">▲ Tam Ekran</button>
       </div>
     </div>
@@ -408,6 +421,7 @@
             <option value="ogretici">Öğretici Metinler (10)</option>
           </select>
           <select id="authorSelect" aria-label="Yazar seç" class="hidden bg-white border border-[#D4C4A0] rounded-lg px-2 py-0.5 text-[11px] font-bold text-[#1B2A3D] max-w-[165px] cursor-pointer"></select>
+          <span id="seedDeckBadge" title="512 farklı rastgele tohum ile tekrarsız tam deste — tüm eserler görülmeden başa dönmez" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B2A3D]/8 border border-[#D4C4A0] text-[10.5px] font-bold text-[#4A3D28] select-none">🎲 Seed #1</span>
           <button id="restartBtn" type="button" class="px-2 py-0.5 rounded-lg bg-white border border-[#D4C4A0] hover:bg-[#EFE6D2] text-[11px] font-bold text-[#1B2A3D] cursor-pointer transition">Yeni Tur</button>
         </div>
       </div>
@@ -662,6 +676,41 @@
       </div>
     </div>
   </main>
+  <!-- Aesthetic Add-to-Home-Screen (PWA) Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-[#0E1824]/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="w-full max-w-md rounded-2xl overflow-hidden bg-[#FDFBF5] border-2 border-[#C5A059] shadow-2xl text-[#1B2A3D]">
+      <div class="bg-[#1B2A3D] text-white px-4 py-3 flex items-center justify-between border-b-2 border-[#C5A059]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#C5A059] text-[#1B2A3D] font-black text-xs flex items-center justify-center shadow">EB</div>
+          <div>
+            <h2 id="installModalTitle" class="text-sm font-extrabold leading-tight">Ana Ekrana Uygulama Gibi Ekle</h2>
+            <p class="text-[11px] text-[#E8D5A3]">Tek dokunuşla tam ekran hızlı açılış</p>
+          </div>
+        </div>
+        <button id="closeInstallModalBtn" type="button" aria-label="Kapat" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center cursor-pointer transition">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="installNativeBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-emerald-900 text-xs">Doğrudan Yükleme Hazır</div>
+            <div class="text-[11px] text-emerald-800">Tarayıcın tek tıkla ana ekrana eklemeyi destekliyor.</div>
+          </div>
+          <button id="triggerNativeInstallBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs cursor-pointer transition flex-shrink-0">Şimdi Ekle</button>
+        </div>
+
+        <div id="installStepsContainer" class="space-y-2.5"></div>
+
+        <div id="installFileHint" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] text-amber-950 leading-relaxed">
+          <b>Not:</b> Şu an dosyayı telefonun yerel klasöründen (<code class="font-mono">file://</code>) açıyorsun. Tarayıcılar "Ana Ekrana Ekle" seçeneğini yalnızca bir web bağlantısı (ör. GitHub Pages, Netlify veya Drive/hosting linki) üzerinden gösterir.
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button id="closeInstallModalFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-[#1B2A3D] hover:bg-[#2A3F5C] text-white font-extrabold text-xs cursor-pointer transition">Anladım</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     const COLORS = {
@@ -823,13 +872,147 @@
       } catch (_) {}
     }
 
-    function shuffle(arr) {
+    // --- 512-SEED CRYPTO-MIXED PRNG & EXHAUSTIVE NON-REPEATING FULL-DECK ENGINE ---
+    const SEED_STORAGE_KEY = "yte_gorsel_hafiza_seeds_v2";
+    const BAG_STORAGE_KEY = "yte_gorsel_hafiza_bags_v2";
+    const SEED_POOL_SIZE = 512;
+
+    const SEED_POOL = (() => {
+      const seeds = new Uint32Array(SEED_POOL_SIZE);
+      let s = 0x6D2B79F5;
+      for (let i = 0; i < SEED_POOL_SIZE; i++) {
+        s = (s + 0x9E3779B9) >>> 0;
+        let z = s;
+        z = Math.imul(z ^ (z >>> 16), 0x85EBCA6B) >>> 0;
+        z = Math.imul(z ^ (z >>> 13), 0xC2B2AE35) >>> 0;
+        seeds[i] = (z ^ (z >>> 16)) >>> 0;
+      }
+      return seeds;
+    })();
+
+    function cryptoRandFloat() {
+      try {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] / 4294967296;
+        }
+      } catch (_) {}
+      return Math.random();
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function pickFreshSeedEntry() {
+      let store = { used: [], epoch: 1 };
+      try {
+        const raw = localStorage.getItem(SEED_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.used)) store = parsed;
+        }
+      } catch (_) {}
+      const usedSet = new Set(store.used);
+      const available = [];
+      for (let i = 0; i < SEED_POOL_SIZE; i++) {
+        if (!usedSet.has(i)) available.push(i);
+      }
+      if (available.length === 0) {
+        store.used = [];
+        store.epoch = (store.epoch || 1) + 1;
+        for (let i = 0; i < SEED_POOL_SIZE; i++) available.push(i);
+      }
+      const pickIdx = available[Math.floor(cryptoRandFloat() * available.length)];
+      store.used.push(pickIdx);
+      try { localStorage.setItem(SEED_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+      const entropySalt = (Math.floor(cryptoRandFloat() * 0xFFFFFFFF) ^ (store.epoch * 0x9E3779B9)) >>> 0;
+      const mixedSeed = (SEED_POOL[pickIdx] ^ entropySalt) >>> 0;
+      return { seedNumber: pickIdx + 1, seedValue: mixedSeed };
+    }
+
+    let currentSeedInfo = { seedNumber: 1, remaining: 0, total: 0 };
+
+    function seededShuffle(arr, seedValue) {
       const a = arr.slice();
+      const rng = seedValue !== undefined ? mulberry32(seedValue) : cryptoRandFloat;
       for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rng() * (i + 1));
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
+    }
+
+    function shuffle(arr) {
+      return seededShuffle(arr);
+    }
+
+    function loadBagStore() {
+      try {
+        const raw = localStorage.getItem(BAG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw) || {};
+      } catch (_) {}
+      return {};
+    }
+
+    function saveBagStore(store) {
+      try { localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function drawExhaustiveBatch(bagKey, allItems, getKey, batchSize) {
+      if (!allItems.length) return [];
+      const itemByKey = new Map();
+      allItems.forEach(it => itemByKey.set(getKey(it), it));
+      const store = loadBagStore();
+      let entry = store[bagKey];
+
+      let queue = [];
+      let seedNumber = 1;
+      if (entry && Array.isArray(entry.queue)) {
+        queue = entry.queue.filter(k => itemByKey.has(k));
+        seedNumber = entry.seedNumber || 1;
+      }
+
+      const chosen = [];
+      const chosenKeys = new Set();
+      const targetCount = Math.min(batchSize, allItems.length);
+
+      while (chosen.length < targetCount) {
+        if (queue.length === 0) {
+          const fresh = pickFreshSeedEntry();
+          seedNumber = fresh.seedNumber;
+          const allKeys = Array.from(itemByKey.keys());
+          queue = seededShuffle(allKeys, fresh.seedValue);
+        }
+        const nextKey = queue.shift();
+        if (!chosenKeys.has(nextKey) && itemByKey.has(nextKey)) {
+          chosenKeys.add(nextKey);
+          chosen.push(itemByKey.get(nextKey));
+        }
+      }
+
+      store[bagKey] = { queue, seedNumber, total: allItems.length };
+      saveBagStore(store);
+      currentSeedInfo = { seedNumber, remaining: queue.length, total: allItems.length };
+      updateSeedDeckBadge();
+      return chosen;
+    }
+
+    function updateSeedDeckBadge() {
+      const el = document.getElementById("seedDeckBadge");
+      if (!el) return;
+      if (currentSeedInfo.total > 0) {
+        el.textContent = `🎲 Seed #${currentSeedInfo.seedNumber} · Kalan: ${currentSeedInfo.remaining}/${currentSeedInfo.total}`;
+      } else {
+        el.textContent = `🎲 Seed #${currentSeedInfo.seedNumber}`;
+      }
     }
 
     function getPoolAuthors() {
@@ -839,18 +1022,70 @@
     function pickDistractor(excludeAuthor, pool) {
       const others = pool.filter(a => a.id !== excludeAuthor.id);
       const source = others.length ? others : AUTHORS.filter(a => a.id !== excludeAuthor.id);
-      const otherAuthor = source[Math.floor(Math.random() * source.length)];
-      const w = otherAuthor.works[Math.floor(Math.random() * otherAuthor.works.length)];
+      const otherAuthor = source[Math.floor(cryptoRandFloat() * source.length)];
+      const w = otherAuthor.works[Math.floor(cryptoRandFloat() * otherAuthor.works.length)];
       return { trueAuthor: otherAuthor, work: w };
     }
 
     function normalizeTR(str) {
-      return str
+      return String(str || "")
         .toLocaleLowerCase("tr-TR")
-        .replace(/['’`´".,?!:;()\-]/g, " ")
+        .replace(/['’`´".,?!:;()\-–—]/g, " ")
         .replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    // Diacritic & Turkish-insensitive loose folding (e.g. "Rumuzül Edeb" === "Rümûzü'l-Edeb")
+    function foldLooseTR(str) {
+      return String(str || "")
+        .toLocaleLowerCase("tr-TR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[âäáà]/g, "a")
+        .replace(/[îïíìı]/g, "i")
+        .replace(/[ûüúù]/g, "u")
+        .replace(/[êëéè]/g, "e")
+        .replace(/[ôöóò]/g, "o")
+        .replace(/ç/g, "c")
+        .replace(/ş/g, "s")
+        .replace(/ğ/g, "g")
+        .replace(/['’`´".,?!:;()\-–—/\\]/g, " ")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      let prev = new Array(n + 1);
+      let curr = new Array(n + 1);
+      for (let j = 0; j <= n; j++) prev[j] = j;
+      for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        const ca = a.charCodeAt(i - 1);
+        for (let j = 1; j <= n; j++) {
+          const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+          curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        }
+        [prev, curr] = [curr, prev];
+      }
+      return prev[n];
+    }
+
+    function computeTitleSimilarity(guessRaw, targetRaw) {
+      const gLoose = foldLooseTR(guessRaw);
+      const tLoose = foldLooseTR(targetRaw);
+      if (!gLoose || !tLoose) return 0;
+      if (gLoose === tLoose) return 1;
+      const gCompact = gLoose.replace(/\s+/g, "");
+      const tCompact = tLoose.replace(/\s+/g, "");
+      if (gCompact === tCompact) return 1;
+      const simSpaced = 1 - levenshteinDistance(gLoose, tLoose) / Math.max(gLoose.length, tLoose.length);
+      const simCompact = 1 - levenshteinDistance(gCompact, tCompact) / Math.max(gCompact.length, tCompact.length);
+      return Math.max(simSpaced, simCompact);
     }
 
     function buildMaskedHint(title, revealPerWord) {
@@ -1046,7 +1281,7 @@
         } else if (state.swipeSubMode === "mixed") {
           const allPairs = [];
           pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
-          const chosen = shuffle(allPairs).slice(0, Math.min(16, allPairs.length));
+          const chosen = drawExhaustiveBatch(`swipe::${state.category}`, allPairs, p => `${p.author.id}::${p.work.label}`, 16);
           chosen.forEach((pair, idx) => {
             if (idx % 2 === 0) {
               items.push({ shownAuthor: pair.author, trueAuthor: pair.author, work: pair.work, isMatch: true });
@@ -1058,7 +1293,10 @@
           items = shuffle(items);
         }
       } else if (state.gameMode === "intruder") {
-        shuffle(pool).forEach(author => {
+        const freshSeed = pickFreshSeedEntry();
+        currentSeedInfo = { seedNumber: freshSeed.seedNumber, remaining: 0, total: pool.length };
+        updateSeedDeckBadge();
+        seededShuffle(pool, freshSeed.seedValue).forEach(author => {
           const realThree = shuffle(author.works).slice(0, 3);
           const distractor = pickDistractor(author, pool);
           const options = shuffle([
@@ -1070,7 +1308,7 @@
       } else if (state.gameMode === "zoom") {
         const allPairs = [];
         pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
-        shuffle(allPairs).slice(0, Math.min(12, allPairs.length)).forEach(pair => {
+        drawExhaustiveBatch(`zoom::${state.category}`, allPairs, p => `${p.author.id}::${p.work.label}`, 12).forEach(pair => {
           const distractors = [];
           const used = new Set([pair.work.label]);
           const sameOthers = shuffle(pair.author.works.filter(w => w.label !== pair.work.label)).slice(0, 2);
@@ -1093,7 +1331,7 @@
       } else if (state.gameMode === "duel") {
         const singlePool = pool.filter(a => !SPLIT_DUO_IDS.has(a.id));
         const duelCandidates = singlePool.length >= 2 ? singlePool : AUTHORS.filter(a => !SPLIT_DUO_IDS.has(a.id));
-        const two = shuffle(duelCandidates).slice(0, 2);
+        const two = drawExhaustiveBatch(`duel::${state.category}`, duelCandidates, a => a.id, 2);
         const pairDef = { leftId: two[0].id, rightId: two[1].id };
         const leftA = AUTHORS.find(x => x.id === pairDef.leftId);
         const rightA = AUTHORS.find(x => x.id === pairDef.rightId);
@@ -1111,7 +1349,7 @@
       } else if (state.gameMode === "recall") {
         const allPairs = [];
         pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
-        items = shuffle(allPairs).slice(0, Math.min(10, allPairs.length));
+        items = drawExhaustiveBatch(`recall::${state.category}`, allPairs, p => `${p.author.id}::${p.work.label}`, 10);
       } else if (state.gameMode === "quiz5") {
         let sourcePairs = [];
         if (state.quiz5SubMode === "wrong" && state.weakMap.size > 0) {
@@ -1121,7 +1359,7 @@
           if (state.quiz5SubMode === "wrong" && state.weakMap.size === 0) state.quiz5SubMode = "all";
           const allPairs = [];
           pool.forEach(a => a.works.forEach(w => allPairs.push({ author: a, work: w })));
-          sourcePairs = shuffle(allPairs).slice(0, Math.min(16, allPairs.length));
+          sourcePairs = drawExhaustiveBatch(`quiz5::${state.category}`, allPairs, p => `${p.author.id}::${p.work.label}`, 16);
         }
         sourcePairs.forEach(pair => {
           const samePeriod = AUTHORS.filter(a => a.id !== pair.author.id && a.cat === pair.author.cat && !a.works.some(w => w.label === pair.work.label));
@@ -1137,7 +1375,10 @@
           items.push({ author: pair.author, work: pair.work, options });
         });
       } else if (state.gameMode === "reverse") {
-        shuffle(pool).forEach(author => {
+        const freshSeed = pickFreshSeedEntry();
+        currentSeedInfo = { seedNumber: freshSeed.seedNumber, remaining: 0, total: pool.length };
+        updateSeedDeckBadge();
+        seededShuffle(pool, freshSeed.seedValue).forEach(author => {
           // Exclude any co-author sharing the exact same image so there is strictly 1 correct single author
           const others = shuffle(AUTHORS.filter(a => a.id !== author.id && a.img !== author.img)).slice(0, 3);
           const options = shuffle([
@@ -1438,20 +1679,27 @@
       if (state.gameMode !== "recall" || state.answered || state.index >= state.deck.length) return;
       const item = state.deck[state.index];
       const inputEl = document.getElementById("recallInput");
-      const guess = normalizeTR(inputEl.value);
-      const target = normalizeTR(item.work.label);
-      if (!guess) return;
+      const rawGuess = inputEl.value.trim();
+      if (!rawGuess) return;
 
-      if (guess === target) {
+      const exactMatch = normalizeTR(rawGuess) === normalizeTR(item.work.label);
+      const sim = exactMatch ? 1 : computeTitleSimilarity(rawGuess, item.work.label);
+      const pct = Math.round(sim * 100);
+
+      if (sim >= 0.60) {
         state.answered = true;
         renderDotsToLayer(document.getElementById("revealLayer"), [item.work]);
         document.getElementById("recallMask").textContent = item.work.label;
         recordResult(true, item.author, item.work);
-        setStatus("statusStrip", "ok", `✓ Harika hatırladın! <b>&nbsp;${item.work.label}</b>`);
-        scheduleAdvance(1780);
+        if (exactMatch || sim >= 0.999) {
+          setStatus("statusStrip", "ok", `✓ Harika hatırladın! <b>&nbsp;${item.work.label}</b>`);
+        } else {
+          setStatus("statusStrip", "ok", `✓ Doğru kabul edildi (%${pct} uyum)! Tam yazılışı: <b>&nbsp;${item.work.label}</b>`);
+        }
+        scheduleAdvance(1900);
       } else {
         playTone("wrong");
-        setStatus("statusStrip", "err", "Tam eşleşmedi — tekrar dene ya da + Harf Al'a dokun.");
+        setStatus("statusStrip", "err", `Eşleşme %${pct} (en az %60 gerekli) — tekrar dene ya da + Harf Al'a dokun.`);
         inputEl.select();
       }
     }
@@ -2194,5 +2442,160 @@
 
 </script>
 
+
+  <script>
+    // --- PWA MANIFEST & "ANA EKRANA EKLE" HANDLER ---
+    (function setupPWAInstall() {
+      let deferredInstallPrompt = null;
+
+      // Dynamically attach Web App Manifest with rendered PNG icon for Android Chrome
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#1B2A3D";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.strokeStyle = "#C5A059";
+          ctx.lineWidth = 18;
+          ctx.strokeRect(32, 32, 448, 448);
+          ctx.fillStyle = "#C5A059";
+          ctx.font = "900 205px Georgia, serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("EB", 256, 232);
+          ctx.fillStyle = "#FDFBF5";
+          ctx.font = "700 44px sans-serif";
+          ctx.fillText("YTE HAFIZA", 256, 372);
+          const pngIconUrl = canvas.toDataURL("image/png");
+          const appleIcon = document.getElementById("appleTouchIcon");
+          if (appleIcon) appleIcon.setAttribute("href", pngIconUrl);
+
+          const manifestObj = {
+            name: "YTE Görsel Hafıza Oyun Stüdyosu · Egemen Bilim",
+            short_name: "YTE Hafıza",
+            description: "Yeni Türk Edebiyatı 7 modlu görsel hafıza yazar-eser ezber stüdyosu.",
+            start_url: location.href,
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#FDFBF5",
+            theme_color: "#1B2A3D",
+            icons: [
+              { src: pngIconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        }
+      } catch (_) {}
+
+      const installBtn = document.getElementById("installAppBtn");
+      const modal = document.getElementById("installModal");
+      const closeBtn = document.getElementById("closeInstallModalBtn");
+      const closeFooterBtn = document.getElementById("closeInstallModalFooterBtn");
+      const nativeBox = document.getElementById("installNativeBox");
+      const nativeTrigger = document.getElementById("triggerNativeInstallBtn");
+      const stepsContainer = document.getElementById("installStepsContainer");
+      const fileHint = document.getElementById("installFileHint");
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone && installBtn) {
+        installBtn.classList.add("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (nativeBox) nativeBox.classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+        if (modal) modal.classList.add("hidden");
+      });
+
+      function renderInstallSteps() {
+        if (!stepsContainer) return;
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isAndroid = /Android/i.test(ua);
+
+        if (fileHint) {
+          fileHint.classList.toggle("hidden", location.protocol !== "file:");
+        }
+
+        if (isIOS) {
+          stepsContainer.innerHTML = `
+            <div class="rounded-xl bg-white border border-[#DFD2B5] p-3 space-y-2">
+              <div class="font-extrabold text-[#1B2A3D] flex items-center gap-1.5"><span>🍎</span> iPhone / iPad (Safari)</div>
+              <ol class="list-decimal list-inside space-y-1.5 text-[11.5px] text-[#3A4A5E]">
+                <li>Safari'nin alt (veya üst) çubuğundaki <b>Paylaş (↑)</b> simgesine dokun.</li>
+                <li>Açılan menüyü hafifçe yukarı kaydırıp <b>"Ana Ekrana Ekle"</b> seçeneğine dokun.</li>
+                <li>Sağ üstteki <b>"Ekle"</b> butonuna bastığında EB ikonu ana ekranına yerleşir.</li>
+              </ol>
+            </div>`;
+        } else if (isAndroid) {
+          stepsContainer.innerHTML = `
+            <div class="rounded-xl bg-white border border-[#DFD2B5] p-3 space-y-2">
+              <div class="font-extrabold text-[#1B2A3D] flex items-center gap-1.5"><span>🤖</span> Android (Chrome / Samsung Internet)</div>
+              <ol class="list-decimal list-inside space-y-1.5 text-[11.5px] text-[#3A4A5E]">
+                <li>Tarayıcının sağ üst köşesindeki <b>⋮ (üç nokta)</b> menüsüne dokun.</li>
+                <li><b>"Ana ekrana ekle"</b> veya <b>"Uygulamayı yükle"</b> seçeneğine dokun.</li>
+                <li><b>"Ekle"</b> dediğinde oyun tam ekran uygulama kısayolu olarak ana ekranına eklenir.</li>
+              </ol>
+            </div>`;
+        } else {
+          stepsContainer.innerHTML = `
+            <div class="rounded-xl bg-white border border-[#DFD2B5] p-3 space-y-2">
+              <div class="font-extrabold text-[#1B2A3D] flex items-center gap-1.5"><span>📱</span> Mobil & Masaüstü Kısayol</div>
+              <ul class="space-y-1.5 text-[11.5px] text-[#3A4A5E]">
+                <li><b>iPhone (Safari):</b> Paylaş (<b>↑</b>) → <b>Ana Ekrana Ekle</b></li>
+                <li><b>Android (Chrome):</b> Sağ üst <b>⋮</b> → <b>Ana ekrana ekle</b></li>
+                <li><b>Bilgisayar (Chrome/Edge):</b> Adres çubuğunun sağındaki <b>Yükle</b> simgesine veya <b>⋮ → Kaydet ve Paylaş → Kısayol oluştur</b>'a tıkla.</li>
+              </ul>
+            </div>`;
+        }
+      }
+
+      async function triggerNativePrompt() {
+        if (!deferredInstallPrompt) return false;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (nativeBox) nativeBox.classList.add("hidden");
+        if (choice && choice.outcome === "accepted" && modal) {
+          modal.classList.add("hidden");
+        }
+        return true;
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (deferredInstallPrompt) {
+            await triggerNativePrompt();
+            return;
+          }
+          renderInstallSteps();
+          if (modal) modal.classList.remove("hidden");
+        });
+      }
+      if (nativeTrigger) {
+        nativeTrigger.addEventListener("click", triggerNativePrompt);
+      }
+      [closeBtn, closeFooterBtn].forEach(b => {
+        if (b) b.addEventListener("click", () => modal && modal.classList.add("hidden"));
+      });
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
